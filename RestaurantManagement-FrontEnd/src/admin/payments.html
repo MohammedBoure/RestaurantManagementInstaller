@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إدارة المدفوعات</title>
+    <link rel="stylesheet" href="../static/libs/bootstrap/bootstrap.min.css">
+    <link rel="stylesheet" href="../static/libs/bootstrap/bootstrap-icons.min.css">
+
+    <link rel="stylesheet" href="../static/libs/fonts/tajawal/tajawal.css">
+    <link rel="stylesheet" href="css/styles.css">
+    
+    <script src="../static/libs/bootstrap/bootstrap.bundle.min.js"></script>
+    <script src="../static/libs/axios/axios.min.js"></script>
+    <script src="../static/libs/chartjs/chart.min.js"></script>
+
+</head>
+<body>
+    <div class="sidebar">
+        <h3 data-translate="adminPanel">واجهة الإدارة</h3>
+        <a href="./categories.html" data-translate="manageCategories">إدارة الفئات</a>
+        <a href="./menu_items.html" data-translate="manageItems">إدارة العناصر</a>
+        <a href="./tables.html" data-translate="manageTables">إدارة الطاولات</a>
+        <a href="./ingredients.html" data-translate="manageIngredients">إدارة المكونات</a>
+        <a href="./recipes.html" data-translate="manageRecipes">إدارة الوصفات</a>
+        <a href="./reservations.html" data-translate="manageReservations">إدارة الحجوزات</a>
+        <a href="./waiters.html" data-translate="manageWaiters">إدارة النادلين</a>
+        <a href="./orders.html" data-translate="manageOrders">إدارة الطلبات</a>
+        <a href="./payments.html" class="active" data-translate="managePayments">إدارة المدفوعات</a>
+        <a href="./settings.html" data-translate="settings">الإعدادات</a>
+        
+        <div class="mt-auto">
+            <a href="/index.html" class="sidebar-link">
+                <i class="bi bi-gear-wide"></i> <span data-translate="generalSettings">الإعدادات العامة</span>
+            </a>
+            <a href="#" onclick="logout()" class="logout-btn">
+                <i class="bi bi-box-arrow-right"></i> <span data-translate="logout">تسجيل الخروج</span>
+            </a>
+        </div>
+    </div>
+    <div class="content">
+        <div class="container">
+            <h1 id="section-title"></h1>
+            <div id="alert-container" class="alert alert-dismissible fade show d-none" role="alert">
+                <span id="alert-message"></span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="إغلاق"></button>
+            </div>
+            <div class="loading-spinner" id="loading-spinner"></div>
+            <div id="section-content"></div>
+        </div>
+    </div>
+    <div class="modal fade" id="resourceModal" tabindex="-1" aria-labelledby="resourceModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="resourceModalLabel">إضافة دفعة</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="إغلاق"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="resourceForm"></form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إغلاق</button>
+                    <button type="submit" form="resourceForm" class="btn btn-primary">حفظ</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal fade" id="paymentDetailsModal" tabindex="-1" aria-labelledby="paymentDetailsModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-xl">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="paymentDetailsModalLabel">تفاصيل الدفع</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="إغلاق"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="paymentDetailsContent"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إغلاق</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="js/config.js"></script>
+    <script src="js/main.js"></script>   
+    <script src="js/payments.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            // انتظر حتى يتم تحميل الترجمات أولاً
+            await initializePage(); 
+            
+            // استخدم مفتاح الترجمة لتعيين العناوين
+            const pageTitle = t('managePayments');
+            document.title = pageTitle;
+            document.getElementById('section-title').textContent = pageTitle;
+
+            // حمّل محتوى القسم بعد تعيين العناوين
+            loadSection('payments');
+        });
+    </script>
+</body>
+</html>

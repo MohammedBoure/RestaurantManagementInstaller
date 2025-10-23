@@ -1,0 +1,321 @@
+/* ==========================================================================
+   1. الإعدادات الأساسية والمتغيرات (Variables & Base Setup)
+   ========================================================================== */
+
+:root {
+    --bg-slate-100: #f1f5f9;
+    --bg-slate-200: #e2e8f0;
+    --text-slate-800: #1e293b;
+    --text-slate-700: #334155;
+    --text-slate-600: #475569;
+    --text-slate-500: #64748b;
+    --primary-blue: #2563eb;
+    --primary-blue-hover: #1d4ed8;
+    --danger-red: #dc2626;
+    --success-green: #16a34a;
+    --card-bg: white;
+    --card-border: #e2e8f0;
+    --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+    --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+    --border-radius: 0.75rem; /* 12px */
+    --border-radius-lg: 1rem; /* 16px */
+}
+
+*, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'Cairo', sans-serif;
+    background-color: var(--bg-slate-100);
+    color: var(--text-slate-600);
+    line-height: 1.6;
+    padding-top: 80px; /* لإفساح المجال للشريط العلوي الثابت */
+}
+
+/* ==========================================================================
+   2. المكونات الرئيسية (Layout & Major Components)
+   ========================================================================== */
+
+/* --- شريط التنقل العلوي --- */
+nav.glass-effect {
+    background: rgba(255, 255, 255, 0.8);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--card-border);
+    padding: 1rem;
+    position: fixed;
+    width: 100%;
+    top: 0;
+    z-index: 50;
+    box-shadow: var(--shadow);
+}
+
+.nav-button {
+    background-color: transparent;
+    padding: 0.5rem 1rem;
+    border-radius: var(--border-radius);
+    font-weight: 600;
+    color: var(--text-slate-700);
+    display: flex;
+    align-items: center;
+    border: 1px solid transparent;
+    transition: all 0.2s ease-in-out;
+}
+.nav-button:hover {
+    background-color: var(--bg-slate-200);
+    border-color: var(--card-border);
+}
+
+/* --- البطاقات الرئيسية --- */
+.settings-card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    box-shadow: var(--shadow);
+    border-radius: var(--border-radius-lg);
+    padding: 2rem;
+    overflow: hidden;
+}
+
+.card-header {
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--card-border);
+    margin-bottom: 1rem;
+}
+
+.card-footer {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 2rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--card-border);
+}
+
+.setting-group {
+    margin-top: 2rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--card-border);
+}
+.setting-group:first-child {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: none;
+}
+
+
+/* ==========================================================================
+   3. النصوص والعناوين (Typography)
+   ========================================================================== */
+
+.settings-title {
+    font-size: 1.25rem; /* 20px */
+    font-weight: 700;
+    color: var(--text-slate-800);
+}
+
+.settings-subtitle {
+    font-size: 0.9rem; /* 14px */
+    color: var(--text-slate-500);
+    margin-top: 0.25rem;
+    margin-bottom: 1rem;
+}
+
+.setting-group-title {
+    font-size: 1.1rem; /* 18px */
+    font-weight: 600;
+    color: var(--text-slate-700);
+    margin-bottom: 1rem;
+}
+
+.current-role-display {
+    font-size: 0.9rem;
+    margin-top: 1.5rem;
+    padding: 0.75rem 1rem;
+    background-color: #eff6ff; /* Light blue */
+    border: 1px solid #dbeafe; /* Lighter blue */
+    border-radius: var(--border-radius);
+    color: #1e40af; /* Dark blue */
+}
+.current-role-display strong {
+    font-weight: 700;
+}
+
+
+/* ==========================================================================
+   4. العناصر التفاعلية (Forms, Buttons, Toggles)
+   ========================================================================== */
+
+/* --- حقول الإدخال --- */
+.input-label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+    color: var(--text-slate-700);
+    font-size: 0.9rem;
+}
+
+.input-field {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--card-border);
+    border-radius: var(--border-radius);
+    background-color: #f8fafc;
+    color: var(--text-slate-800);
+    transition: all 0.2s ease-in-out;
+    font-size: 1rem;
+}
+.input-field:focus {
+    outline: none;
+    border-color: var(--primary-blue);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2);
+    background-color: white;
+}
+
+/* --- الأزرار --- */
+.btn {
+    padding: 0.75rem 1.5rem;
+    border-radius: var(--border-radius);
+    font-weight: 700;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s ease-in-out;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+.btn:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow);
+}
+.btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: translateY(0);
+    box-shadow: none;
+}
+
+.btn-primary {
+    background-color: var(--text-slate-800);
+    color: white;
+}
+.btn-primary:hover {
+    background-color: var(--text-slate-700);
+}
+
+.btn-secondary {
+    background-color: var(--bg-slate-200);
+    color: var(--text-slate-800);
+    border: 1px solid var(--card-border);
+}
+.btn-secondary:hover {
+    background-color: #cbd5e1;
+}
+
+.btn-logout {
+    font-weight: 600;
+    color: var(--danger-red);
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0;
+}
+.btn-logout:hover {
+    text-decoration: underline;
+}
+
+/* --- أزرار الأدوار --- */
+.role-button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 1.5rem 1rem;
+    border: 1px solid var(--card-border);
+    border-radius: var(--border-radius);
+    background-color: #f8fafc;
+    color: var(--text-slate-600);
+    font-weight: 600;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s ease-in-out;
+}
+.role-button:hover {
+    border-color: var(--primary-blue);
+    color: var(--primary-blue);
+    background-color: white;
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-lg);
+}
+.role-button i {
+    font-size: 1.75rem; /* 28px */
+    transition: color 0.2s ease-in-out;
+}
+
+/* --- مفتاح التبديل (Toggle Switch) --- */
+.toggle-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem;
+    background-color: #f8fafc;
+    border-radius: var(--border-radius);
+    border: 1px solid var(--card-border);
+    font-weight: 600;
+    color: var(--text-slate-700);
+}
+
+.toggle-switch {
+    position: relative;
+    display: inline-block;
+    width: 50px;
+    height: 28px;
+}
+.toggle-switch input { opacity: 0; width: 0; height: 0; }
+.toggle-switch-handle {
+    position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0;
+    background-color: #cbd5e1; border-radius: 34px; transition: .3s;
+}
+.toggle-switch-handle:before {
+    position: absolute; content: ""; height: 20px; width: 20px;
+    left: 4px; bottom: 4px; background-color: white; border-radius: 50%;
+    transition: .3s;
+}
+input:checked + .toggle-switch-handle { background-color: var(--primary-blue); }
+input:checked + .toggle-switch-handle:before { transform: translateX(22px); }
+
+/* ==========================================================================
+   5. الإشعارات والنوافذ المنبثقة (Notifications & Modals)
+   ========================================================================== */
+.notification {
+    border-left-width: 4px;
+    padding: 1rem 1.5rem;
+    border-radius: var(--border-radius);
+    font-weight: 600;
+    box-shadow: var(--shadow);
+}
+.notification-success {
+    background-color: #f0fdf4;
+    border-color: var(--success-green);
+    color: #15803d;
+}
+.notification-error {
+    background-color: #fef2f2;
+    border-color: var(--danger-red);
+    color: #b91c1c;
+}
+
+/* ==========================================================================
+   6. التجاوب مع أحجام الشاشات (Responsiveness)
+   ========================================================================== */
+
+/* --- شاشات متوسطة (أجهزة لوحية) وأكبر --- */
+@media (min-width: 768px) {
+    .role-button span {
+        font-size: 0.9rem;
+    }
+}   

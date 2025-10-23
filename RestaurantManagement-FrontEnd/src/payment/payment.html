@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title data-translate="paymentInterfaceTitle">واجهة الدفع - المطعم</title>
+
+    <link rel="stylesheet" href="../static/libs/fonts/cairo/cairo.css">
+    <link rel="stylesheet" href="./payment.css">
+
+    <script src="../static/libs/tailwind/tailwind.js"></script>
+    <script src="../static/libs/socketio/socket.io.min.js"></script>
+    <script defer src="../static/libs/alpinejs/alpine.min.js"></script>
+    
+    <script src="../admin/js/config.js"></script>
+    <script src="../admin/js/main.js"></script> 
+</head>
+<body x-data="paymentApp" x-init="init()"> 
+    <nav class="glass-effect text-gray-800 p-4 fixed w-full top-0 z-50">
+        <div class="container mx-auto flex justify-between items-center">
+            <div class="flex items-center space-x-3 space-x-reverse">
+                <div class="navbar-brand"><span class="text-xl">💳</span></div>
+                <h1 class="text-xl font-bold text-gray-700" data-translate="paymentInterfaceTitle">واجهة الدفع</h1>
+            </div>
+            <div class="flex items-center space-x-2 space-x-reverse">
+                <button @click="window.location.reload()" class="action-btn px-3 py-2 rounded-full flex items-center" title="تحديث الصفحة">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h5m11 2a8.963 8.963 0 01-2.93 6.93m-1.12 1.12A9.006 9.006 0 014 12m1-8a8.963 8.963 0 016.93-2.93m1.12 1.12A9.006 9.006 0 0120 12"></path></svg>
+                </button>
+                <button x-show="isAlsoWaiter" @click="goToWaiterInterface()" class="action-btn px-3 py-2 rounded-full flex items-center" :title="t('waiterInterfaceTitle')">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path></svg>
+                </button>
+                 <button @click="goToSettings()" class="action-btn px-3 py-2 rounded-full flex items-center" :title="t('settings')">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="pt-24 container mx-auto p-4">
+        <div class="flex justify-between items-center mb-6">
+            <h2 class="text-2xl font-bold text-gray-700" data-translate="readyForPaymentTitle">طلبات جاهزة للدفع</h2>
+            <button @click="fetchReadyToPayOrders()" :disabled="loading" class="action-btn p-2 rounded-full" :title="t('manualUpdateTitle')">
+            <svg class="w-6 h-6" :class="{'animate-spin': loading}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h5m11 2a8.963 8.963 0 01-2.93 6.93m-1.12 1.12A9.006 9.006 0 014 12m1-8a8.963 8.963 0 016.93-2.93m1.12 1.12A9.006 9.006 0 0120 12"></path></svg>
+            </button>
+        </div>
+
+        <template x-if="notification">
+            <div class="fixed top-24 right-4 left-4 md:left-auto md:w-96 z-40" x-transition>
+                <div class="glass-effect border-l-4 p-4 rounded-2xl shadow-lg toast" 
+                    :class="notification.type === 'success' ? 'border-green-500 text-green-800' : 'border-red-500 text-red-800'">
+                    <p x-text="t(notification.messageKey) || notification.message" class="font-medium"></p>
+                </div>
+            </div>
+        </template>
+        
+        <div x-show="error" class="glass-effect p-6 rounded-2xl mb-8 error-message">
+            <p x-text="error" class="font-medium"></p>
+            <p class="mt-2 text-sm text-gray-600">في حال استمرار المشكلة، يرجى محاولة تحديث الصفحة.</p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            <template x-for="order in readyToPayOrders" :key="order.id">
+                <div class="glass-effect p-6 rounded-2xl shadow-lg card-hover flex flex-col">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <div>
+                                <h3 class="text-xl font-bold text-gray-800" x-text="t('orderLabel') + ' #' + order.id"></h3>
+                                <p class="text-gray-600" x-text="t('tableLabel') + ' ' + (order.table_number || order.table_id)"></p>
+                            </div>
+                            <span class="status-badge served-badge" x-text="t('delivered')">تم التسليم</span>
+                        </div>
+                    </div>
+                    <div class="mt-auto pt-4">
+                        <button @click="openPaymentModal(order)" class="w-full btn-pay px-4 py-3 rounded-xl font-semibold" x-text="t('payButton')">
+                            دفع
+                        </button>
+                    </div>
+                </div>
+            </template>
+            <div x-show="!readyToPayOrders.length && !error && !loading" class="text-center py-12 col-span-full">
+                <div class="text-6xl mb-4">✅</div>
+                <p class="text-gray-600 text-xl" x-text="t('noOrdersToPay')">لا توجد طلبات جاهزة للدفع حاليًا.</p>
+            </div>
+        </div>
+
+        <template x-if="paymentOrder">
+            <div class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 modal p-4">
+                <div class="glass-effect rounded-2xl w-full max-w-md">
+                     <div class="p-6">
+                        <div class="flex justify-between items-center mb-6">
+                            <h2 class="text-2xl font-bold text-gray-800" x-text="t('paymentModalTitle') + paymentOrder.id"></h2>
+                            <button @click="paymentOrder = null" :disabled="loading" class="text-gray-500 hover:text-gray-700 p-2"><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg></button>
+                        </div>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-gray-700 font-medium mb-2" x-text="t('totalAmountLabel')"></label>
+                                <p class="text-2xl font-bold text-gray-800" x-text="(paymentOrder.total_amount || 0).toFixed(2) + ' ' + t('currency')"></p>
+                            </div>
+                            <div>
+                                <label for="discount" class="block text-gray-700 font-medium mb-2" x-text="t('discountLabel')"></label>
+                                <input type="number" id="discount" x-model.number="discount" min="0" :max="paymentOrder.total_amount" step="0.01" class="w-full px-4 py-3 rounded-xl border border-gray-300 focus:outline-none focus:border-slate-500 text-lg">
+                            </div>
+                            <div>
+                                <label class="block text-gray-700 font-medium mb-2" x-text="t('finalAmountLabel')"></label>
+                                <p class="text-2xl font-bold text-green-600" x-text="Math.max(0, (paymentOrder.total_amount || 0) - discount).toFixed(2) + ' ' + t('currency')"></p>
+                            </div>
+                        </div>
+                        <div class="mt-6 flex justify-between">
+                            <button @click="paymentOrder = null" :disabled="loading" class="bg-gray-500 hover:bg-gray-600 text-white px-6 py-3 rounded-xl font-semibold transition-colors" x-text="t('cancelButton')"></button>
+                            <button @click="processPayment()" :disabled="loading" class="btn-success px-6 py-3 rounded-xl font-semibold w-40">
+                                <span x-show="!loading" x-text="t('confirmPaymentButton')"></span>
+                                <span x-show="loading" x-text="t('processingButton')"></span>
+                            </button>
+                            </div>
+                    </div>
+                </div>
+            </div>
+        </template>
+    </div>
+
+    <script>
+    document.addEventListener('alpine:init', () => {
+        Alpine.data('paymentApp', () => ({
+            readyToPayOrders: [],
+            paymentOrder: null,
+            discount: 0,
+            loading: false,
+            notification: null,
+            error: '',
+            isAlsoWaiter: false,
+
+            async init() {
+                if (typeof initializePage !== 'undefined') {
+                    await initializePage();
+                }
+
+                const deviceRole = localStorage.getItem('device_role');
+                try {
+                    if (deviceRole) {
+                        const roles = JSON.parse(deviceRole);
+                        if (Array.isArray(roles) && roles.includes('waiter')) {
+                            this.isAlsoWaiter = true;
+                        }
+                    }
+                } catch (e) { /* ignore */ }
+
+                await this.fetchReadyToPayOrders();
+
+                try {
+                    const socket = io(`http://${BASE_URL}`);
+                    socket.on('connect', () => console.log('✅ Real-time connection established.'));
+                    socket.on('order_status_update', () => this.fetchReadyToPayOrders());
+                    socket.on('disconnect', () => {
+                        this.error = t('errorConnectionLost');
+                    });
+                } catch (e) {
+                    console.error("Socket.IO connection failed.", e);
+                    this.error = t('errorSocketFailed');
+                }
+            },
+
+            // ## بداية التعديل: تغيير رابط API ##
+            async fetchReadyToPayOrders() {
+                this.loading = true;
+                try {
+                    // الآن نجلب الطلبات التي تم تسليمها وغير مدفوعة فقط
+                    const response = await fetch(`http://${BASE_URL}/api/orders?payment_status=unpaid&status=served`);
+                    
+                    if (!response.ok) {
+                        const errorData = await response.json();
+                        throw new Error(errorData.error || t('errorFetchFailed'));
+                    }
+                    
+                    const data = await response.json();
+                    
+                    // لم نعد بحاجة لتصفية إضافية هنا، الخادم يقوم بالعمل
+                    this.readyToPayOrders = await Promise.all(data.orders.map(async (order) => {
+                        const details = await this.fetchOrderItemsAndTotal(order.id);
+                        return { ...order, total_amount: details.total };
+                    }));
+                    this.error = '';
+                } catch (err) {
+                    this.error = err.message;
+                } finally {
+                    this.loading = false;
+                }
+            },
+            // ## نهاية التعديل ##
+
+            async fetchOrderItemsAndTotal(orderId) {
+                try {
+                    const response = await fetch(`http://${BASE_URL}/api/order_items/order/${orderId}`);
+                    if (!response.ok) throw new Error(t('errorFetchingOrderDetails'));
+                    const data = await response.json();
+                    const items = data.order_items || [];
+                    const total = items.reduce((sum, item) => sum + (item.quantity * item.menu_item_price), 0);
+                    return { items, total };
+                } catch (err) {
+                    console.error(`Error fetching details for order ${orderId}:`, err);
+                    return { items: [], total: 0 };
+                }
+            },
+
+            openPaymentModal(order) {
+                this.paymentOrder = order;
+                this.discount = 0;
+            },
+
+            async processPayment() {
+                if (!this.paymentOrder) return;
+                
+                this.loading = true;
+
+                const totalAmount = this.paymentOrder.total_amount || 0;
+                const finalAmount = Math.max(0, totalAmount - this.discount);
+
+                if (this.discount < 0 || this.discount > totalAmount) {
+                    this.showNotification(t('errorInvalidDiscount'), 'error');
+                    this.loading = false; 
+                    return;
+                }
+
+                try {
+                    const paymentRecordResponse = await fetch(`http://${BASE_URL}/api/payments`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            order_id: this.paymentOrder.id,
+                            amount: finalAmount,
+                            discount: this.discount,
+                            payment_method: 'cash'
+                        })
+                    });
+                    
+                    if (!paymentRecordResponse.ok) {
+                        const errorData = await paymentRecordResponse.json();
+                        throw new Error(errorData.error || t('errorPaymentRecordFailed'));
+                    }
+
+                    const statusUpdateResponse = await fetch(`http://${BASE_URL}/api/orders/${this.paymentOrder.id}/payment`, {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ payment_status: 'paid' })
+                    });
+
+                    if (!statusUpdateResponse.ok) {
+                        const errorData = await statusUpdateResponse.json();
+                        throw new Error(errorData.error || t('errorStatusUpdateFailed'));
+                    }
+                    
+                    this.showNotification(t('paymentSuccess'), 'success');
+                    this.readyToPayOrders = this.readyToPayOrders.filter(o => o.id !== this.paymentOrder.id);
+                    this.paymentOrder = null;
+
+                } catch (err) {
+                    this.showNotification(err.message, 'error');
+                } finally {
+                    this.loading = false;
+                }
+            },
+
+            showNotification(message, type = 'error') {
+                this.notification = { message: message, type: type, messageKey: message };
+                setTimeout(() => {
+                    this.notification = null;
+                }, 4000);
+            },
+
+            goToWaiterInterface() {
+                window.location.href = '../waiters/index.html';
+            },
+
+            goToSettings() {
+                window.location.href = '../index.html'; 
+            }
+        }));
+    });
+    </script>
+</body>
+</html>

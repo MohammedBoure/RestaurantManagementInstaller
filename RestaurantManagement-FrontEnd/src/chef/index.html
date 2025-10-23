@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title data-translate="chefInterfaceTitle">واجهة الطباخ</title>
+
+    <link rel="stylesheet" href="../static/libs/fonts/cairo/cairo.css">
+    <link rel="stylesheet" href="./style.css">
+
+    <script src="../static/libs/tailwind/tailwind.js"></script>
+    <script src="../static/libs/socketio/socket.io.min.js"></script>
+    <script defer src="../static/libs/alpinejs/alpine.min.js"></script>
+    
+    <script src="../admin/js/config.js"></script>
+    <script src="../admin/js/main.js"></script>
+    <script src="chef.js"></script>
+</head>
+<body x-data="app" x-init="init()">
+    <nav class="glass-effect text-gray-800 p-4 fixed w-full top-0 z-50">
+        <div class="container mx-auto flex justify-between items-center">
+            <div class="flex items-center space-x-3 space-x-reverse">
+                <div class="navbar-brand"><span class="text-xl">🍳</span></div>
+                <h1 class="text-xl font-bold text-gray-700" data-translate="chefInterfaceTitle">واجهة الطباخ</h1>
+            </div>
+            <div class="flex items-center space-x-2 space-x-reverse">
+                <div class="glass-effect p-2 rounded-2xl inline-flex space-x-2 space-x-reverse">
+                    <button @click="changeFilter('all')" :class="{ 'active': orderFilter === 'all' }" class="nav-button" data-translate="filterAll">الكل</button>
+                    <button @click="changeFilter('pending')" :class="{ 'active': orderFilter === 'pending' }" class="nav-button" data-translate="filterPending">معلق</button>
+                    <button @click="changeFilter('preparing')" :class="{ 'active': orderFilter === 'preparing' }" class="nav-button" data-translate="filterPreparing">قيد التحضير</button>
+                    <button @click="changeFilter('ready')" :class="{ 'active': orderFilter === 'ready' }" class="nav-button" data-translate="filterReady">جاهز</button>
+                </div>
+                <button onclick="window.location.href='../index.html'" class="nav-button glass-effect p-3 rounded-full" :title="t('settings')">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0 3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="pt-28 container mx-auto p-4">
+        <div x-show="notification" x-transition class="toast fixed top-24 right-4 left-4 md:left-auto md:w-96 z-40 glass-effect p-4 rounded-2xl border-l-4 border-green-500">
+            <p class="font-medium text-green-800" x-text="notification"></p>
+        </div>
+        <div x-show="error" x-transition class="glass-effect p-6 rounded-2xl mb-8 error-message">
+            <p x-text="error" class="font-medium"></p>
+        </div>
+
+        <div x-show="loading" class="text-center py-10">
+            <p class="text-gray-600 font-medium" data-translate="loadingOrders">جاري تحميل الطلبات...</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <template x-for="order in filteredOrders" :key="order.id">
+                <div class="glass-effect card-hover rounded-2xl overflow-hidden" :class="getStatusBorder(order.status)">
+                    <div class="p-4 border-b border-gray-200">
+                        <div class="flex justify-between items-center">
+                            <h3 class="text-xl font-bold text-gray-800"><span x-text="t('orderLabel')"></span> #<span x-text="order.id"></span></h3>
+                            <span class="font-semibold text-lg text-gray-700"><span x-text="t('tableLabel')"></span> <span x-text="order.table_number"></span></span>
+                        </div>
+                        <div class="flex justify-between items-center mt-2">
+                            <div class="text-sm text-gray-500" x-text="new Date(order.created_at).toLocaleTimeString('ar-DZ', { hour: '2-digit', minute: '2-digit' })"></div>
+                            <button x-show="order.status === 'pending' || order.status === 'preparing'"
+                                    @click="markAsReady(order.id)"
+                                    class="btn-success-sm text-xs">
+                                <span x-text="t('completeAll')"></span>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="p-4 space-y-3">
+                        <template x-for="item in order.order_items.filter(i => !i.is_ready_on_receipt)" :key="item.id">
+                            <div class="flex items-center justify-between p-3 rounded-xl transition-colors duration-300" 
+                                 :class="{ 'bg-green-100': item.status === 'ready', 'bg-blue-100': item.status === 'preparing', 'bg-gray-100': item.status === 'pending' }">
+                                
+                                <div class="flex-1">
+                                    <div class="flex items-center">
+                                        <p class="font-bold text-gray-900" x-text="`${item.quantity}x ${item.menu_item_name}`"></p>
+                                        <span x-show="item.item_type === 'takeaway'" class="takeaway-indicator">
+                                            <span>🛍️</span>
+                                            <span x-text="t('takeaway')"></span>
+                                        </span>
+                                    </div>
+                                    <p class="text-sm text-indigo-600" x-show="item.note" x-text="`${t('noteLabel')}: ${item.note}`"></p>
+                                </div>
+
+                                <div class="flex items-center space-x-2 space-x-reverse">
+                                    <button x-show="item.status === 'pending'" @click="updateOrderItemStatus(item.id, 'preparing')" 
+                                            class="btn-primary-sm" :title="t('startPreparation')">
+                                        <span>🍳</span>
+                                    </button>
+                                    <button x-show="item.status === 'preparing' || item.status === 'pending'" @click="updateOrderItemStatus(item.id, 'ready')" 
+                                            class="btn-success-sm" :title="t('markAsReady')">
+                                        <span>✔️</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </template>
+                    </div>
+                </div>
+            </template>
+        </div>
+        
+        <template x-if="!loading && !filteredOrders.length && !error">
+            <div class="col-span-full text-center py-16">
+                <span class="text-6xl">📝</span>
+                <p class="text-gray-600 font-medium mt-4 text-xl" data-translate="noOrdersInThisSection">لا توجد طلبات في هذا القسم حالياً.</p>
+            </div>
+        </template>
+    </div>
+    
+    <audio id="notification-sound" src="./notification.mp3" preload="auto"></audio>
+</body>
+</html>

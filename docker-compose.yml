@@ -1,0 +1,55 @@
+version: '3.8'
+
+services:
+  backend:
+    image: restaurantmanagement-backend:latest # 
+    restart: always
+    ports:
+      - "33333:5000"
+    volumes:
+      - ./RestaurantManagement-BackEnd/static/uploads:/srv/app/static/uploads
+      - ./RestaurantManagement-Back-End/backups:/srv/app/backups
+      - ./RestaurantManagement-BackEnd/archives:/srv/app/archives
+    env_file:
+      - ./.env
+    environment:
+      - DB_HOST=db
+    networks:
+      - app-network
+    depends_on:
+      - db
+
+  db:
+    image: mariadb:10.6
+    restart: always
+    env_file:
+      - ./.env
+    environment:
+      - MYSQL_ROOT_PASSWORD=${DB_PASSWORD}
+      - MYSQL_DATABASE=${DB_NAME}
+      - MYSQL_USER=${DB_USER}
+      - MYSQL_PASSWORD=${DB_PASSWORD}
+    volumes:
+      - db_data:/var/lib/mysql
+    networks:
+      - app-network
+
+  caddy:
+    image: caddy:2-alpine
+    restart: always
+    ports:
+      - "80:80"
+    volumes:
+      - ./RestaurantManagement-FrontEnd/src:/srv/frontend
+      - ./Caddyfile:/etc/caddy/Caddyfile
+      - caddy_data:/data
+    networks:
+      - app-network
+
+networks:
+  app-network:
+    driver: bridge
+
+volumes:
+  db_data:
+  caddy_data:

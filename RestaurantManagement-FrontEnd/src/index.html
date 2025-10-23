@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" :lang="language" :dir="language === 'ar' ? 'rtl' : 'ltr'">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="manifest" href="manifest.json">
+    <title>Settings</title>
+
+    <link rel="stylesheet" href="./static/libs/fonts/cairo/cairo.css">
+    <link rel="stylesheet" href="./static/libs/bootstrap/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="./styles.css">
+
+    <script src="./static/libs/tailwind/tailwind.js"></script>
+    <script defer src="./static/libs/alpinejs/alpine.min.js"></script>
+    
+    <script src="./settings.js"></script>
+</head>
+<body x-data="settingsApp" x-init="init()">
+    
+    <nav class="glass-effect">
+        <div class="container mx-auto flex justify-between items-center">
+            <h1 class="text-xl font-bold text-slate-800" x-text="'⚙️ ' + (t.settingsPageTitle || 'الإعدادات')"></h1>
+            <button @click="goBack()" class="nav-button">
+                <i class="bi bi-arrow-left mx-2"></i>
+                <span x-text="t.goBackButton || 'عودة'"></span>
+            </button>
+        </div>
+    </nav>
+    
+    <main class="container mx-auto p-4">
+        <div class="max-w-4xl mx-auto space-y-8">
+            
+            <div x-show="notification.message" x-transition
+                 class="notification"
+                 :class="{ 'notification-success': notification.type === 'success', 'notification-error': notification.type === 'error' }">
+                <p x-text="notification.message"></p>
+            </div>
+
+            <div class="settings-card">
+                <div class="card-header">
+                    <h2 class="settings-title" x-text="t.generalSettingsTitle || 'الإعدادات العامة'"></h2>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
+                    <div>
+                        <label for="backendIp" class="input-label" x-text="t.serverIpLabel || 'عنوان IP الخادم:'"></label>
+                        <input type="text" id="backendIp" x-model="backendIp" placeholder="e.g., mydomain.com:8080" class="input-field">
+                    </div>
+                    <div>
+                        <label for="languageSelect" class="input-label" x-text="t.languageLabel || 'لغة الواجهة:'"></label>
+                        <select id="languageSelect" x-model="language" @change="loadTranslations()" class="input-field">
+                            <option value="ar">العربية</option>
+                            <option value="fr">Français</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <button @click="saveGeneralSettings()" class="btn btn-secondary" x-text="t.saveGeneralSettingsButton || 'حفظ الإعدادات'"></button>
+                </div>
+            </div>
+
+            <div class="settings-card">
+                <div x-show="adminSettingsUnlocked" x-transition>
+                    <div class="card-header">
+                        <h2 class="settings-title" x-text="t.adminDashboardTitle || 'لوحة تحكم المدير'"></h2>
+                        <button @click="logoutAdmin()" class="btn-logout">
+                            <i class="bi bi-box-arrow-right"></i>
+                            <span x-text="t.logoutButton || 'خروج'"></span>
+                        </button>
+                    </div>
+                    <p class="settings-subtitle" x-text="t.adminDashboardSubtitle || 'تعديل الإعدادات الوظيفية للأجهزة'"></p>
+                    
+                    <div class="setting-group">
+                        <h3 class="setting-group-title" x-text="t.waiterDeviceSettingsTitle || 'إعدادات جهاز النادل'"></h3>
+                        <label for="adminWaiterSelect" class="input-label" x-text="t.selectWaiterLabel || 'تحديد النادل لهذا الجهاز:'"></label>
+                        <select id="adminWaiterSelect" x-model="waiterIdToSet" class="input-field">
+                            <option value="" disabled>-- اختر نادل --</option>
+                            <template x-for="waiter in waiters" :key="waiter.id">
+                                <option :value="waiter.id" x-text="waiter.name"></option>
+                            </template>
+                        </select>
+                    </div>
+
+                    <div class="setting-group">
+                        <h3 class="setting-group-title" x-text="t.chefDeviceSettingsTitle || 'إعدادات جهاز الطباخ'"></h3>
+                        <div class="toggle-item">
+                            <span x-text="t.autoReadyLabel || 'التجهيز التلقائي للطلبات'"></span>
+                            <label class="toggle-switch"><input type="checkbox" x-model="chefSettings.autoReady"><span class="toggle-switch-handle"></span></label>
+                        </div>
+                    </div>
+                    
+                    <div class="setting-group">
+                        <h3 class="setting-group-title">إعدادات جهاز الكاشير</h3>
+                        <div class="toggle-item">
+                            <span>تفعيل الطابعة</span>
+                            <label class="toggle-switch"><input type="checkbox" x-model="cashierSettings.printerEnabled"><span class="toggle-switch-handle"></span></label>
+                        </div>
+                    </div>
+
+                    <div class="card-footer">
+                        <button @click="saveAllAdminSettings()" class="btn btn-primary">حفظ جميع التعديلات والخروج</button>
+                    </div>
+                </div>
+
+                <div x-show="!adminSettingsUnlocked" x-transition>
+                    <div class="card-header">
+                        <h2 class="settings-title" x-text="t.deviceRoleTitle || 'تحديد دور الجهاز'"></h2>
+                    </div>
+                    <p class="settings-subtitle" x-text="t.deviceRoleSubtitle || 'اختر الدور الذي سيقوم به هذا الجهاز'"></p>
+                    <div class="current-role-display">
+                        <span x-text="t.currentDeviceRoleLabel || 'الدور الحالي:'"></span>
+                        <strong x-text="currentDeviceRoleText"></strong>
+                    </div>
+                    
+                    <div class="grid grid-cols-2 md:grid-cols-3 gap-4 mt-6">
+                        <button @click="setLoginMode('admin')" class="role-button"><i class="bi bi-person-fill-gear"></i> <span x-text="t.adminRoleButton || 'مدير'"></span></button>
+                        <button @click="setLoginMode('waiter')" class="role-button"><i class="bi bi-bell"></i> <span x-text="t.waiterRoleButton || 'نادل'"></span></button>
+                        <button @click="setLoginMode('chef')" class="role-button"><i class="bi bi-egg-fried"></i> <span x-text="t.chefRoleButton || 'طباخ'"></span></button>
+                        <button @click="setLoginMode('cashier')" class="role-button"><i class="bi bi-cash-register"></i> <span x-text="t.cashierRoleButton || 'كاشير'"></span></button>
+                        <button @click="setLoginMode('waiter_cashier')" class="role-button"><i class="bi bi-arrow-left-right"></i> <span x-text="t.waiterCashierRoleButton || 'نادل + كاشير'"></span></button>
+                        <button @click="setLoginMode('admin_unlock')" class="role-button"><i class="bi bi-unlock-fill"></i> <span x-text="t.adminUnlockButton || 'فتح إعدادات المدير'"></span></button>
+                    </div>
+
+                    <div x-show="loginMode !== 'none'" class="setting-group space-y-4" x-transition>
+                        <div x-show="loginMode === 'admin' || loginMode === 'admin_unlock'"><label class="input-label" x-text="t.adminPasswordLabel || 'كلمة مرور المدير:'"></label><input type="password" x-model="passwords.admin" @keyup.enter="login()" class="input-field"></div>
+                        <div x-show="loginMode === 'waiter'"><label class="input-label" x-text="t.waiterPasswordLabel || 'كلمة مرور النادل:'"></label><input type="password" x-model="passwords.waiter" @keyup.enter="login()" class="input-field"></div>
+                        <div x-show="loginMode === 'chef'"><label class="input-label" x-text="t.chefPasswordLabel || 'كلمة مرور الطباخ:'"></label><input type="password" x-model="passwords.chef" @keyup.enter="login()" class="input-field"></div>
+                        <div x-show="loginMode === 'cashier'"><label class="input-label" x-text="t.cashierPasswordLabel || 'كلمة مرور الكاشير:'"></label><input type="password" x-model="passwords.cashier" @keyup.enter="login()" class="input-field"></div>
+                        <div x-show="loginMode === 'waiter_cashier'" class="space-y-4">
+                            <div><label class="input-label" x-text="t.waiterPasswordLabel || 'كلمة مرور النادل:'"></label><input type="password" x-model="passwords.waiter" class="input-field"></div>
+                            <div><label class="input-label" x-text="t.cashierPasswordLabel || 'كلمة مرور الكاشير:'"></label><input type="password" x-model="passwords.cashier" @keyup.enter="login()" class="input-field"></div>
+                        </div>
+                        <button @click="login()" :disabled="loading" class="btn btn-primary w-full">
+                            <span x-show="!loading" x-text="loginMode === 'admin_unlock' ? (t.unlockButton || 'فتح الصلاحيات') : (t.setRoleButton || 'تعيين الدور')"></span>
+                            <span x-show="loading" x-text="t.checkingText || 'جاري التحقق...'"></span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div x-show="showTouchModeModal" class="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4" x-transition.opacity style="display: none;">
+                <div class="settings-card w-full max-w-lg text-center">
+                    <i class="bi bi-display text-3xl text-primary-blue mb-2"></i>
+                    <h2 class="settings-title" x-text="t.touchModeModalTitle || 'اختر وضع التحكم'"></h2>
+                    <p class="settings-subtitle mt-2" x-text="t.touchModeModalSubtitle || 'سيتم توجيهك إلى الواجهة المناسبة حسب اختيارك.'"></p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-8">
+                        <button @click="selectControlMode(false)" class="role-button h-auto">
+                            <i class="bi bi-mouse"></i>
+                            <span class="font-semibold" x-text="t.normalModeButton || 'الوضع العادي (كمبيوتر)'"></span>
+                        </button>
+                        <button @click="selectControlMode(true)" class="role-button h-auto">
+                            <i class="bi bi-phone"></i>
+                            <span class="font-semibold" x-text="t.touchModeButton || 'وضع اللمس (هاتف)'"></span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</body>
+</html>

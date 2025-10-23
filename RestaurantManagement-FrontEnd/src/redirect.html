@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>جاري التوجيه...</title>
+    <link rel="stylesheet" href="./static/libs/fonts/cairo/cairo.css">
+
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            background-color: #f0f2f5;
+            color: #333;
+        }
+        .container {
+            text-align: center;
+            padding: 20px;
+        }
+        .loader {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #3498db;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="loader"></div>
+        <p>جاري توجيهك الآن...</p>
+    </div>
+
+    <script>
+        (function() {
+            const deviceRole = localStorage.getItem('device_role');
+            // ✨ قراءة قيمة isTouchMode
+            const isTouchMode = localStorage.getItem('isTouchMode') === 'true';
+
+            // المسار الافتراضي هو صفحة الإعدادات
+            let path = './index.html'; 
+
+            if (deviceRole) {
+                switch (deviceRole) {
+                    case 'admin':
+                        // ✨ التحقق من وضع اللمس لتحديد الواجهة الصحيحة
+                        path = isTouchMode ? './admin_phone/payments.html' : './admin/payments.html';
+                        break;
+                    case 'chef':
+                        path = './chef/index.html';
+                        break;
+                    case 'waiter':
+                        path = './waiters/index.html';
+                        break;
+                    case 'cashier':
+                        path = './payment/payment.html';
+                        break;
+                    case JSON.stringify(['waiter', 'cashier']):
+                        path = './waiters/index.html';
+                        break;
+                }
+            }
+            
+            window.location.replace(path);
+        })();
+    </script>
+
+</body>
+</html>

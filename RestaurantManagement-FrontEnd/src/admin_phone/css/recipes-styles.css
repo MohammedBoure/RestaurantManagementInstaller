@@ -1,0 +1,57 @@
+/* ==================================================
+   Recipes Page Specific Styles (recipes-styles.css)
+   ================================================== */
+
+/* Header for the recipe ingredients list */
+.recipe-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border);
+}
+
+.recipe-header h2 {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 700;
+}
+
+/* Styling for the list of ingredients */
+.recipe-list {
+    list-style-type: none;
+    padding: 0;
+    margin: 0;
+}
+
+.recipe-list-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.85rem 1rem;
+    background-color: var(--bg-light);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    margin-bottom: 0.5rem;
+    transition: all 0.2s ease;
+}
+
+.recipe-list-item:hover {
+    border-color: var(--primary-light);
+    background-color: #eff6ff; /* A very light blue */
+}
+
+.recipe-list-item span {
+    font-weight: 500;
+    color: var(--text-dark);
+}
+
+.recipe-list-item strong {
+    color: var(--primary);
+}
+
+.recipe-list-item .btn-danger-custom {
+    padding: 0.3rem 0.6rem;
+    line-height: 1; 
+}

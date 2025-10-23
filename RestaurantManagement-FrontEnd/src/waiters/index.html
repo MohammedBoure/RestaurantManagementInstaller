@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title data-translate="waiterInterfaceTitle">واجهة النادل - المطعم</title>
+
+    <link rel="stylesheet" href="../static/libs/fonts/cairo/cairo.css">
+    <link rel="stylesheet" href="./styles.css">
+
+    <script src="../static/libs/tailwind/tailwind.js"></script>
+    <script src="../static/libs/socketio/socket.io.min.js"></script>
+    <script defer src="../static/libs/alpinejs/alpine.min.js"></script>
+    
+    <script src="../admin/js/config.js"></script>
+    <script src="../admin/js/main.js"></script> 
+    <script src="./js/waiter.js"></script>
+</head>
+<body x-data="app" x-init="init()">
+
+    <div class="notification-container">
+        <template x-for="notification in notifications" :key="notification.id">
+            <div class="toast-notification"
+                 :class="{
+                    'show': notification.show,
+                    'toast-info': notification.type === 'info',
+                    'toast-success': notification.type === 'success',
+                    'toast-error': notification.type === 'error',
+                    'custom-notification': notification.isCustom
+                 }"
+                 @click="notification.isCustom ? goToReadyOrder(notification.data.orderId) : {}"
+                 x-init="setTimeout(() => notification.show = false, notification.duration || 4000)"
+                 x-cloak>
+                <div class="toast-icon">
+                    <svg x-show="notification.type === 'info'" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    <svg x-show="notification.type === 'success' && !notification.isCustom" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    <svg x-show="notification.type === 'error'" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    <svg x-show="notification.isCustom" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path></svg>
+                </div>
+                <p class="toast-message" x-html="notification.message"></p>
+                <button @click.stop="removeNotification(notification.id)" class="text-gray-400 hover:text-gray-700 mr-3">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+        </template>
+    </div>
+
+    <nav class="glass-effect text-gray-800 p-4 fixed w-full top-0 z-50">
+        <div class="container mx-auto flex justify-between items-center">
+            <div class="flex items-center space-x-3">
+                <div class="navbar-brand">
+                    <span class="text-xl">🍽️</span>
+                </div>
+                <h1 class="text-xl font-bold text-gray-700" data-translate="waiterInterfaceTitle">واجهة النادل</h1>
+            </div>
+            <div class="flex items-center space-x-2">
+                <span id="waiter-id-display" class="text-sm bg-gray-100 px-3 py-1 rounded-full font-medium text-gray-600"></span>
+                
+                <button x-show="isAlsoCashier" @click="goToCashier()" class="action-btn px-3 py-2 rounded-full flex items-center" :title="t('goToCashier')">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path></svg>
+                </button>
+                <button @click="goToSettings()" class="action-btn px-3 py-2 rounded-full flex items-center" :title="t('settings')">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0 3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                </button>
+                <button @click="goToHome()" class="action-btn px-3 py-2 rounded-full flex items-center" :title="t('home')">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="pt-20 container mx-auto p-4 pb-64">
+        <div class="flex justify-center mb-8">
+            <div class="glass-effect p-2 rounded-2xl inline-flex space-x-2">
+                <button @click="tab = 'tables'" :class="{ 'active': tab === 'tables' }" class="tab-button">
+                    <span data-translate="tablesTab">الطاولات</span>
+                </button>
+                <button @click="tab = 'active_orders'; fetchActiveOrders()" :class="{ 'active': tab === 'active_orders' }" class="tab-button relative">
+                    <span data-translate="myActiveOrders">طلباتي النشطة</span>
+                    <span x-show="activeOrders.length > 0" x-text="activeOrders.length" class="notification-badge"></span>
+                </button>
+                <button @click="tab = 'notifications'" :class="{ 'active': tab === 'notifications' }" class="tab-button relative">
+                    <span data-translate="notificationsTab">الإشعارات</span>
+                    <span x-show="fullyReadyOrders.length + readyItemsList.length > 0" x-text="fullyReadyOrders.length + readyItemsList.length" class="notification-badge"></span>
+                </button>
+            </div>
+        </div>
+        
+        <div x-show="tab === 'tables'">
+            <h2 class="text-3xl font-bold mb-8 text-center text-gray-700" data-translate="manageTablesTitle">إدارة الطاولات</h2>
+            <div class="filter-tabs-container glass-effect p-4 rounded-2xl mb-8">
+                <div class="filter-tabs">
+                    <button @click="tableFilter = 'all'; filterTables()" :class="{'active': tableFilter === 'all'}" class="filter-tab-button" data-translate="filterAll">الكل</button>
+                    <button @click="tableFilter = 'available'; filterTables()" :class="{'active': tableFilter === 'available'}" class="filter-tab-button" data-translate="filterAvailable">المتاحة</button>
+                    <button @click="tableFilter = 'partially-occupied'; filterTables()" :class="{'active': tableFilter === 'partially-occupied'}" class="filter-tab-button" data-translate="filterPartiallyOccupied">المشغولة جزئيًا</button>
+                    <button @click="tableFilter = 'fully-occupied'; filterTables()" :class="{'active': tableFilter === 'fully-occupied'}" class="filter-tab-button" data-translate="filterFullyOccupied">المشغولة كليًا</button>
+                    <button @click="tableFilter = 'reserved'; filterTables()" :class="{'active': tableFilter === 'reserved'}" class="filter-tab-button" data-translate="filterReserved">المحجوزة</button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                <template x-for="table in filteredTables" :key="table.id">
+                    <div class="table-card" :class="getStatusClass(table)">
+                        <div class="table-card-info">
+                            <h3 class="text-lg font-bold"><span x-text="t('tableLabel')"></span> <span x-text="table.table_number"></span></h3>
+                            <p class="text-sm font-medium"><span x-text="t('seatsLabel')"></span>: <span x-text="table.occupied_seats"></span>/<span x-text="table.capacity"></span></p>
+                            <p class="text-xs font-medium flex items-center">
+                                <span class="w-2 h-2 rounded-full bg-current ml-2"></span>
+                                <span x-text="translateStatus(table.status)"></span>
+                            </p>
+                        </div>
+                        <div class="table-card-actions">
+                            <button x-show="table.status === 'available' || table.status === 'reserved' || table.status === 'occupied'"
+                                    class="table-action-btn bg-slate-700 text-white" 
+                                    @click="startOrder(table.id)" 
+                                    :title="table.occupied_seats > 0 ? t('addOrder') : t('startNewOrder')">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path></svg>
+                            </button>
+                            <button x-show="table.occupied_seats > 0" class="table-action-btn bg-slate-500 text-white" @click="selectedTable = table; fetchOrders(table.id)" :title="t('viewOrders')">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                            </button>
+                            <button x-show="table.status === 'available' || table.status === 'reserved'" class="table-action-btn bg-amber-500 text-white" @click="reserveTable(table.id)" :title="t('reserveTable')">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                            </button>
+                            <button @click="openStatusModal(table)" class="table-action-btn bg-gray-400 text-white" :title="t('editStatus')">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0 3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                            </button>
+                        </div>
+                    </div>
+                </template>
+            </div>
+
+            <div x-show="statusModal.open && statusModal.table" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 modal p-4" x-cloak>
+                <div @click.away="closeStatusModal()" class="glass-effect rounded-2xl w-full max-w-sm">
+                    <div class="p-6">
+                        <h2 class="text-xl font-bold text-gray-800 mb-6 text-center">
+                            <span x-text="t('editStatusForTable')"></span> <span x-text="statusModal.table?.table_number || ''"></span>
+                        </h2>
+                        <div class="space-y-4">
+                            <button @click="manuallyUpdateTableStatus('available')" class="modal-status-btn status-available" x-text="t('available')"></button>
+                            <button @click="manuallyUpdateTableStatus('occupied')" class="modal-status-btn status-fully-occupied" x-text="t('occupied')"></button>
+                            <button @click="manuallyUpdateTableStatus('reserved')" class="modal-status-btn status-reserved" x-text="t('reserved')"></button>
+                        </div>
+                        <div class="mt-8 text-center">
+                            <button @click="closeStatusModal()" class="bg-gray-500 hover:bg-gray-600 text-white px-6 py-3 rounded-xl font-semibold transition-colors" data-translate="cancel">إلغاء</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div x-show="selectedTable && tab === 'tables'" x-cloak>
+                <div class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 modal p-4">
+                    <div @click.away="selectedTable = null" class="glass-effect rounded-2xl w-full max-w-2xl max-h-[90vh] flex flex-col">
+                        <div class="p-6">
+                            <h2 class="text-2xl font-bold text-gray-800 mb-6 text-center">
+                                <span x-text="t('orderDetailsForTable')"></span> <span x-text="selectedTable?.table_number || ''"></span>
+                            </h2>
+                        </div>
+                        <div class="p-6 pt-0 overflow-y-auto">
+                            <div x-show="loading" class="text-center">
+                                <p class="text-gray-600 font-medium" x-text="t('loading')"></p>
+                            </div>
+                            <div x-show="!loading && filteredOrders.length === 0" class="text-center">
+                                <span class="text-4xl">📝</span>
+                                <p class="text-gray-600 font-medium mt-4" x-text="t('noPendingOrders')"></p>
+                            </div>
+                            <div x-show="!loading && filteredOrders.length > 0">
+                                <template x-for="order in filteredOrders" :key="order.id">
+                                    <div class="border-2 border-gray-200 rounded-xl p-6 mb-4">
+                                        <div class="flex justify-between items-center mb-4">
+                                            <h3 class="text-lg font-semibold"><span x-text="t('orderLabel')"></span> #<span x-text="order.id"></span></h3>
+                                            <p class="text-sm font-medium"><span x-text="t('seatLabel')"></span>: <span x-text="order.seat_number ? `${t('seatLabel')} ${order.seat_number}` : t('groupOrder')"></span></p>
+                                            <span class="status-badge" :class="getOrderStatusClass(order.status)" x-text="translateStatus(order.status)"></span>
+                                        </div>
+
+                                        <div class="mt-4 text-left">
+                                            <button @click="addItemsToOrder(order)" 
+                                                    class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-semibold transition-colors text-sm" x-text="t('addItems')">
+                                            </button>
+                                        </div>
+                                        
+                                        <div>
+                                            <h4 class="text-sm font-semibold mb-2 text-gray-600" x-text="t('itemsLabel')"></h4>
+                                            <template x-if="order.items && order.items.length > 0">
+                                                <ul class="space-y-2">
+                                                    <template x-for="item in order.items" :key="item.id">
+                                                        <li class="flex justify-between text-gray-800">
+                                                            <span x-text="`${item.quantity}x ${item.menu_item_name || t('unknownItem')}`"></span>
+                                                            <span x-text="item.note || ''" class="text-gray-500 text-xs"></span>
+                                                        </li>
+                                                    </template>
+                                                </ul>
+                                            </template>
+                                            <p x-show="!order.items || order.items.length === 0" class="text-gray-500" x-text="t('noItems')"></p>
+                                        </div>
+                                    </div>
+                                </template>
+                            </div>
+                        </div>
+                        <div class="p-6 border-t border-gray-200 mt-auto">
+                            <div class="flex justify-center space-x-4 space-x-reverse">
+                                <button x-show="selectedTable?.status === 'occupied' || selectedTable?.status === 'reserved'"
+                                        @click="cancelTableReservation(selectedTable.id)"
+                                        class="bg-red-600 hover:bg-red-700 text-white px-6 py-3 rounded-xl font-semibold transition-colors" x-text="t('clearTableAndCancel')">
+                                </button>
+                                <button @click="selectedTable = null" class="bg-gray-500 hover:bg-gray-600 text-white px-6 py-3 rounded-xl font-semibold transition-colors" data-translate="close">إغلاق</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div x-show="tab === 'active_orders'">
+            <h2 class="text-3xl font-bold mb-8 text-center text-gray-700" data-translate="myActiveOrders">طلباتي النشطة</h2>
+            <div x-show="loading" class="text-center py-10"><p x-text="t('loading')"></p></div>
+            <div x-show="!loading && activeOrders.length === 0" class="text-center py-10">
+                <p class="text-gray-600" data-translate="noActiveOrders">لا توجد طلبات نشطة حالياً.</p>
+            </div>
+            <div class="space-y-4">
+                <template x-for="order in activeOrders" :key="order.id">
+                    <div class="active-order-card">
+                        <div class="flex justify-between items-center">
+                            <div class="flex items-center gap-4">
+                                <p class="font-bold text-lg"><span x-text="t('orderLabel')"></span> #<span x-text="order.id"></span> (<span x-text="t('tableLabel')"></span> <span x-text="order.table_number"></span>)</p>
+                                <span class="status-badge" :class="getOrderStatusClass(order.status)" x-text="translateStatus(order.status)"></span>
+                            </div>
+                            <button @click="cancelOrder(order.id)" 
+                                    class="bg-red-100 text-red-700 hover:bg-red-200 font-bold py-2 px-4 rounded-lg text-sm transition-colors"
+                                    :title="t('cancelOrder')">
+                                <span x-text="t('cancelOrder')"></span>
+                            </button>
+                        </div>
+                        <div class="mt-3 border-t pt-3">
+                            <ul class="text-sm space-y-1">
+                                <template x-for="item in order.items" :key="item.id">
+                                    <li class="flex justify-between">
+                                        <span x-text="`${item.quantity}x ${item.menu_item_name}`"></span>
+                                        <span class="status-badge text-xs" :class="getOrderStatusClass(item.status)" x-text="translateStatus(item.status)"></span>
+                                    </li>
+                                </template>
+                            </ul>
+                        </div>
+                    </div>
+                </template>
+            </div>
+        </div>
+
+        <div x-show="tab === 'notifications'">
+            <section class="mb-12">
+                <h2 class="text-2xl font-bold mb-6 text-gray-800 border-r-4 border-green-500 pr-4" data-translate="fullyReadyOrdersTitle">طلبات جاهزة بالكامل</h2>
+                <div x-show="fullyReadyOrders.length === 0" class="text-center text-gray-500 py-8">
+                    <p data-translate="noFullyReadyOrders">لا توجد طلبات جاهزة بالكامل حالياً.</p>
+                </div>
+                <div class="space-y-6">
+                    <template x-for="order in fullyReadyOrders" :key="order.id">
+                        <div class="ready-order-card glass-effect p-5 rounded-2xl shadow-lg" :class="{'highlight': highlightedOrderId === order.id}">
+                            <div class="flex justify-between items-start mb-3">
+                                <div>
+                                    <p class="font-bold text-xl text-gray-800"><span x-text="t('orderLabel')"></span> #<span x-text="order.id"></span></p>
+                                    <p class="text-gray-600 font-medium mt-1"><span x-text="t('forTable')"></span>: <span class="font-bold text-lg text-green-700" x-text="order.table_number"></span></p>
+                                </div>
+                                <button @click="deliverOrder(order.id)" class="btn-primary text-white font-bold py-2 px-5 rounded-xl transition-transform hover:scale-105" x-text="t('delivered')"></button>
+                                </div>
+                            <div class="border-t pt-3 space-y-2">
+                                <template x-for="item in order.items" :key="item.id">
+                                    <p class="font-semibold text-gray-700 text-sm" x-text="`${item.quantity}x ${item.menu_item_name}`"></p>
+                                </template>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+            </section>
+
+            <section>
+                <h2 class="text-2xl font-bold mb-6 text-gray-800 border-r-4 border-amber-500 pr-4" data-translate="readySingleItemsTitle">عناصر منفردة جاهزة</h2>
+                <div x-show="readyItemsList.length === 0" class="text-center text-gray-500 py-8">
+                    <p data-translate="noReadySingleItems">لا توجد عناصر منفردة جاهزة للاستلام.</p>
+                </div>
+                <div class="space-y-3">
+                    <template x-for="item in readyItemsList" :key="item.item_id">
+                        <div class="single-item-card glass-effect p-4 rounded-xl flex justify-between items-center">
+                            <div>
+                                <p class="font-bold text-gray-900" x-text="`${item.quantity}x ${item.item_name}`"></p>
+                                <p class="text-sm text-gray-600 mt-1"><span x-text="t('forOrder')"></span> #<span x-text="item.order_id"></span> (<span x-text="t('tableLabel')"></span> <span x-text="item.table_number"></span>)</p>
+                            </div>
+                            <button @click="markItemAsCollected(item.item_id)" class="text-xs bg-gray-200 text-gray-800 font-bold py-2 px-4 rounded-full hover:bg-gray-300 transition-colors" x-text="t('collected')"></button>
+                        </div>
+                    </template>
+                </div>
+            </section>
+        </div>
+        
+        <div x-show="tab === 'order'">
+            <h2 class="text-2xl font-bold mb-6 text-center text-gray-700">
+                <span x-show="!editingOrder"><span x-text="t('newOrderForTable')"></span> <span x-text="currentTableNumber"></span></span>
+                <span x-show="editingOrder"><span x-text="t('addItemsToOrder')"></span> <span x-text="editingOrder?.id"></span> (<span x-text="t('tableLabel')"></span> <span x-text="currentTableNumber"></span>)</span>
+            </h2>
+            
+            <div class="glass-effect p-6 rounded-2xl mb-8" x-show="!editingOrder">
+                <div class="mb-6">
+                    <label class="block text-gray-700 font-semibold mb-2" x-text="t('chooseSeat')"></label>
+                    <select x-model="selectedSeatId" class="w-full p-4 border-2 border-gray-200 rounded-xl focus:border-gray-400 focus:outline-none transition-colors bg-white">
+                        <option value="" x-text="t('groupOrder')"></option>
+                        <template x-for="seat in availableSeats" :key="seat.id">
+                            <option :value="seat.id" x-text="`${t('seatLabel')} ${seat.seat_number}`"></option>
+                        </template>
+                    </select>
+                </div>
+                <div x-show="!selectedSeatId" class="mb-6">
+                    <label class="block text-gray-700 font-semibold mb-2" x-text="t('partySizeLabel')"></label>
+                    <input x-model.number="partySize" type="number" min="1" :max="availableSeats.length || 1" class="party-size-input" />
+                    <p class="text-sm text-gray-600 mt-2"><span x-text="t('availableSeats')"></span>: <span x-text="availableSeats.length"></span></p>
+                </div>
+            </div>
+
+            <div class="glass-effect p-6 rounded-2xl mb-8">
+                <label class="block text-gray-700 font-semibold mb-4" x-text="t('chooseCategory')"></label>
+                <select x-model="selectedCategory" @change="fetchMenuItems()" class="w-full p-4 border-2 border-gray-200 rounded-xl focus:border-gray-400 focus:outline-none transition-colors bg-white">
+                    <option value="" x-text="t('allCategories')"></option>
+                    <template x-for="category in categories" :key="category.id">
+                        <option :value="category.id" x-text="category.name"></option>
+                    </template>
+                </select>
+            </div>
+            
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                <template x-for="item in menuItems" :key="item.id">
+                    <div class="glass-effect p-4 rounded-2xl shadow-lg card-hover flex flex-col relative"
+                        :class="{ 'unavailable-item': item.available === 0 }">
+
+                        <div x-show="item.available === 0" class="item-overlay-unavailable" x-cloak>
+                            <span x-text="t('unavailable') || 'غير متاح'"></span>
+                        </div>
+
+                        <div class="relative w-full h-40 mb-4">
+                            <template x-if="item.image_url">
+                                <img :src="apiBase + '/' + item.image_url" @error="event => event.target.style.display='none'" alt="" class="product-image w-full h-full">
+                            </template>
+                            <div class="absolute inset-0 flex items-center justify-center bg-gray-100 rounded-xl" x-show="!item.image_url">
+                                <span class="text-4xl">🍽️</span>
+                            </div>
+                        </div>
+                        <div class="text-center flex-grow">
+                            <h3 class="text-lg font-bold mb-2" x-text="item.name"></h3>
+                            <p class="text-sm font-medium mb-4" x-text="`${item.price} ${t('currency')}`"></p>
+                        </div>
+                        <div class="flex items-center justify-center mb-4">
+                            <div class="quantity-control">
+                                <button @click="decreaseQuantity(item.id)" class="quantity-btn">-</button>
+                                <input :id="`qty-${item.id}`" type="number" min="1" max="99" value="1" class="quantity-input">
+                                <button @click="increaseQuantity(item.id)" class="quantity-btn">+</button>
+                            </div>
+                        </div>
+                        <div class="mb-4 px-2">
+                            <input :id="`note-${item.id}`" type="text" :placeholder="t('addNotePlaceholder')" class="w-full p-2 border-2 border-gray-200 rounded-lg focus:border-gray-400 focus:outline-none transition-colors bg-white text-sm">
+                        </div>
+                        
+                        <div class="flex items-center justify-center mb-4 text-sm font-semibold">
+                            <div class="item-type-toggle-group">
+                                <button @click="item.selectedType = 'dine-in'" :class="{'active': item.selectedType === 'dine-in'}" class="item-type-toggle" x-text="t('dineIn')"></button>
+                                <button @click="item.selectedType = 'takeaway'" :class="{'active': item.selectedType === 'takeaway'}" class="item-type-toggle" x-text="t('takeaway')"></button>
+                            </div>
+                        </div>
+
+                        <button @click="addToCart(item)"
+                                :disabled="item.available === 0"
+                                class="w-full btn-primary text-white px-4 py-3 rounded-xl font-semibold"
+                                x-text="t('addToCart')">
+                        </button>
+                    </div>
+                </template>
+            </div>
+
+            <div class="text-center mt-8">
+                <button @click="backToTables()" class="bg-gray-500 hover:bg-gray-600 text-white px-6 py-3 rounded-xl font-semibold transition-colors" x-text="t('backToTables')"></button>
+            </div>
+        </div>
+
+        <div x-show="tab === 'order' && cart.length > 0" class="floating-cart">
+            <h2 class="cart-title"><span x-text="t('cartTitle')"></span> (<span x-text="cart.length"></span>)</h2>
+            <div class="cart-items-list">
+                <template x-for="(item, index) in cart" :key="index">
+                    <div class="cart-item">
+                        <div class="cart-item-details">
+                            <span class="flex items-center">
+                                <span x-text="`${item.quantity}x ${item.name}`"></span>
+                                <span x-show="item.item_type === 'takeaway'" class="takeaway-icon" :title="t('takeaway') || 'سفري'">🛍️</span>
+                                </span>
+                            <span x-text="`(${(item.price * item.quantity).toFixed(2)} ${t('currency')})`" class="text-gray-500 text-sm"></span>
+                            <span x-show="item.note" x-text="item.note" class="block text-xs text-blue-600 italic mt-1"></span>
+                        </div>
+                        <button @click="removeFromCart(index)" class="text-red-500 hover:text-red-600">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                        </button>
+                    </div>
+                </template>
+            </div>
+            <div class="cart-footer">
+                <p class="text-lg font-semibold"><span x-text="t('totalLabel')"></span>: <span x-text="`${cartTotal} ${t('currency')}`"></span></p>
+                <button @click="submitOrder()" class="w-full btn-primary text-white px-4 py-3 rounded-xl font-semibold mt-4" x-text="t('submitOrder')"></button>
+            </div>
+        </div>
+    </div>
+    <audio id="notification-sound" src="./notification.mp3"></audio>
+</body>
+</html>

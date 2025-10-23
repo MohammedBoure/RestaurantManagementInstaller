@@ -1,0 +1,15 @@
+/* Tajawal Regular */
+@font-face {
+  font-family: 'Tajawal';
+  font-style: normal;
+  font-weight: 400;
+  src: url('./tajawal-regular.ttf') format('truetype');
+}
+
+/* Tajawal Bold */
+@font-face {
+  font-family: 'Tajawal';
+  font-style: normal;
+  font-weight: 700;
+  src: url('./tajawal-bold.ttf') format('truetype');
+}

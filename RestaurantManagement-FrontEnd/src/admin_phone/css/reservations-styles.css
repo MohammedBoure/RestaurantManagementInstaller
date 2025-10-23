@@ -1,0 +1,10 @@
+/* =========================================================
+   Reservations Page Specific Styles (reservations-styles.css)
+   ========================================================= */
+
+/* Style for the status dropdown to make it less wide and more subtle */
+.status-select {
+    min-width: 120px;
+    font-size: 0.85rem;
+    padding: 0.25rem 0.5rem;
+}

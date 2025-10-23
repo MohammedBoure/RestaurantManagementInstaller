@@ -1,0 +1,16 @@
+taskkill /F /IM "Docker Desktop.exe" /T
+taskkill /F /IM "com.docker.service" /T
+
+Remove-Item "C:\ProgramData\Docker" -Recurse -Force -ErrorAction SilentlyContinue
+Remove-Item "C:\ProgramData\DockerDesktop" -Recurse -Force -ErrorAction SilentlyContinue
+Remove-Item "$Env:AppData\Docker" -Recurse -Force -ErrorAction SilentlyContinue
+Remove-Item "$Env:LocalAppData\Docker" -Recurse -Force -ErrorAction SilentlyContinue
+Remove-Item "$Env:UserProfile\.docker" -Recurse -Force -ErrorAction SilentlyContinue
+
+
+reg delete "HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\Docker Desktop" /f
+reg delete "HKLM\Software\Microsoft\Windows\CurrentVersion\Uninstall\Docker Desktop" /f
+
+
+Remove-Item "C:\Users\AES\AppData\Roaming\Docker\settings.json" -Force -ErrorAction SilentlyContinue
+Remove-Item "C:\ProgramData\DockerDesktop\install-settings.json" -Force -ErrorAction SilentlyContinue

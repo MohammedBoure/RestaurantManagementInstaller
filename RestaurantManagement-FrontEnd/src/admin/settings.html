@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF--8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title data-translate="settingsTitle">الإعدادات</title>
+
+    <link rel="stylesheet" href="../static/libs/bootstrap/bootstrap.min.css">
+    <link rel="stylesheet" href="../static/libs/bootstrap/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="../static/libs/fonts/tajawal/tajawal.css">
+    
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <div class="sidebar">
+        <h3 data-translate="adminPanel">واجهة الإدارة</h3>
+        <a href="./categories.html" data-translate="manageCategories">إدارة الفئات</a>
+        <a href="./menu_items.html" data-translate="manageItems">إدارة العناصر</a>
+        <a href="./tables.html" data-translate="manageTables">إدارة الطاولات</a>
+        <a href="./ingredients.html" data-translate="manageIngredients">إدارة المكونات</a>
+        <a href="./recipes.html" data-translate="manageRecipes">إدارة الوصفات</a>
+        <a href="./reservations.html" data-translate="manageReservations">إدارة الحجوزات</a>
+        <a href="./waiters.html" data-translate="manageWaiters">إدارة النادلين</a>
+        <a href="./orders.html" data-translate="manageOrders">إدارة الطلبات</a>
+        <a href="./payments.html" data-translate="managePayments">إدارة المدفوعات</a>
+        <a href="./settings.html" class="active" data-translate="settings">الإعدادات</a>
+        
+        <div class="mt-auto">
+            <a href="/index.html" class="sidebar-link">
+                <i class="bi bi-gear-wide"></i> <span data-translate="generalSettings">الإعدادات العامة</span>
+            </a>
+            <a href="#" onclick="logout()" class="logout-btn">
+                <i class="bi bi-box-arrow-right"></i> <span data-translate="logout">تسجيل الخروج</span>
+            </a>
+        </div>
+    </div>
+
+    <div class="content">
+        <div class="container">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1 id="section-title" data-translate="settingsTitle">الإعدادات</h1>
+                <div class="btn-group">
+                    <button class="btn btn-outline-secondary btn-sm" onclick="changeLanguage('ar')">العربية</button>
+                    <button class="btn btn-outline-secondary btn-sm" onclick="changeLanguage('fr')">Français</button>
+                </div>
+            </div>
+            
+            <div class="loading-spinner" id="loading-spinner"></div>
+            <div id="section-content" style="display: none;">
+                <div class="card mb-4">
+                    <div class="card-header"><h2 class="h5 mb-0" data-translate="passwordManagement">إدارة كلمات المرور</h2></div>
+                    <div class="card-body">
+                        <div class="row">
+                             <div class="col-md-3">
+                                <div class="card mb-3"><div class="card-body">
+                                    <h5 class="card-title" data-translate="admin">الأدمن</h5>
+                                    <p class="card-text"><span data-translate="currentPassword"></span> <span id="admin-password" data-translate="loading"></span></p>
+                                    <div class="btn-group" role="group">
+                                        <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#resourceModal" onclick="preparePasswordForm('admin')" data-translate="changePassword">تغيير</button>
+                                        <button class="btn btn-outline-danger btn-sm" onclick="deletePassword('admin')" data-translate="deletePassword">حذف</button>
+                                    </div>
+                                </div></div>
+                            </div>
+                            <div class="col-md-3">
+                               <div class="card mb-3"><div class="card-body">
+                                    <h5 class="card-title" data-translate="chef">الطباخ</h5>
+                                    <p class="card-text"><span data-translate="currentPassword"></span> <span id="chef-password" data-translate="loading"></span></p>
+                                    <div class="btn-group" role="group">
+                                        <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#resourceModal" onclick="preparePasswordForm('chef')" data-translate="changePassword">تغيير</button>
+                                        <button class="btn btn-outline-danger btn-sm" onclick="deletePassword('chef')" data-translate="deletePassword">حذف</button>
+                                    </div>
+                                </div></div>
+                            </div>
+                            <div class="col-md-3">
+                               <div class="card mb-3"><div class="card-body">
+                                    <h5 class="card-title" data-translate="cashier">أمين الصندوق</h5>
+                                    <p class="card-text"><span data-translate="currentPassword"></span> <span id="cashier-password" data-translate="loading"></span></p>
+                                    <div class="btn-group" role="group">
+                                        <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#resourceModal" onclick="preparePasswordForm('cashier')" data-translate="changePassword">تغيير</button>
+                                        <button class="btn btn-outline-danger btn-sm" onclick="deletePassword('cashier')" data-translate="deletePassword">حذف</button>
+                                    </div>
+                                </div></div>
+                            </div>
+                            <div class="col-md-3">
+                               <div class="card mb-3"><div class="card-body">
+                                    <h5 class="card-title" data-translate="waiter">النادل</h5>
+                                    <p class="card-text"><span data-translate="currentPassword"></span> <span id="waiter-password" data-translate="loading"></span></p>
+                                    <div class="btn-group" role="group">
+                                        <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#resourceModal" onclick="preparePasswordForm('waiter')" data-translate="changePassword">تغيير</button>
+                                        <button class="btn btn-outline-danger btn-sm" onclick="deletePassword('waiter')" data-translate="deletePassword">حذف</button>
+                                    </div>
+                                </div></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card mb-4">
+                    <div class="card-header"><h2 class="h5 mb-0" data-translate="interfaceSettings">إعدادات الواجهة</h2></div>
+                    <div class="card-body"><div class="form-check form-switch fs-5">
+                        <input class="form-check-input" type="checkbox" role="switch" id="touchModeSwitch">
+                        <label class="form-check-label" for="touchModeSwitch" data-translate="enableTouchMode">تفعيل وضع اللمس / الهاتف</label>
+                    </div></div>
+                </div>
+
+                <div class="card mb-4">
+                    <div class="card-header"><h2 class="h5 mb-0" data-translate="databaseOperations">عمليات قاعدة البيانات</h2></div>
+                    <div class="card-body">
+                        <h6 class="card-subtitle mb-2 text-muted" data-translate="importExportTitle">استيراد وتصدير</h6>
+                        <div class="d-flex flex-wrap gap-2">
+                            <button class="btn btn-secondary"><i class="bi bi-upload"></i> <span data-translate="importDatabase">استيراد قاعدة بيانات</span></button>
+                            <div class="btn-group">
+                                <button type="button" class="btn btn-secondary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <i class="bi bi-download"></i> <span data-translate="exportDatabase">تصدير قاعدة بيانات</span>
+                                </button>
+                                <ul class="dropdown-menu">
+                                    <li><a class="dropdown-item" href="#" data-translate="exportAsSQL">SQL</a></li>
+                                    <li><a class="dropdown-item" href="#" data-translate="exportAsJSON">JSON</a></li>
+                                    <li><a class="dropdown-item" href="#" data-translate="exportAsCSV">CSV</a></li>
+                                </ul>
+                            </div>
+                        </div>
+                        <hr>
+                        <h6 class="card-subtitle mb-2 mt-3 text-muted" data-translate="archiveRestoreTitle">الأرشفة والاستعادة</h6>
+                        <div class="d-flex flex-wrap gap-2">
+                            <button class="btn btn-warning"><i class="bi bi-archive-fill"></i> <span data-translate="archiveData">أرشفة البيانات الحالية</span></button>
+                            <button class="btn btn-info"><i class="bi bi-cloud-arrow-up-fill"></i> <span data-translate="restoreFromArchive">استعادة من الأرشيف</span></button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card mb-4">
+                    <div class="card-header"><h2 class="h5 mb-0" data-translate="testDataTitle">بيانات الاختبار</h2></div>
+                    <div class="card-body">
+                        <p class="text-muted" data-translate="testDataSubtitle">
+                            توليد بيانات عشوائية (مثل الطلبات المؤرشفة) لأغراض الاختبار.
+                        </p>
+                        <div class="input-group" style="max-width: 400px;">
+                            <span class="input-group-text" data-translate="numArchivedOrders">عدد الطلبات المؤرشفة</span>
+                            <input type="number" class="form-control" id="num-orders-input" value="1000" min="1" max="50000">
+                            <button class="btn btn-success" type="button" id="generate-data-btn">
+                                <i class="bi bi-plus-circle-dotted"></i> <span data-translate="generateButton">توليد</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card border-danger mb-4">
+                    <div class="card-header bg-danger text-white">
+                        <h2 class="h5 mb-0" data-translate="dangerZoneTitle"><i class="bi bi-exclamation-triangle-fill"></i> منطقة الخطر</h2>
+                    </div>
+                    <div class="card-body">
+                        <p data-translate="deleteAllDataWarningText">
+                           الضغط على هذا الزر سيؤدي إلى حذف **جميع** البيانات في قاعدة البيانات بشكل نهائي، بما في ذلك عناصر القائمة والطلبات والإعدادات. هذا الإجراء لا يمكن التراجع عنه.
+                        </p>
+                        <button class="btn btn-danger" id="delete-all-data-btn">
+                            <i class="bi bi-trash3-fill"></i> <span data-translate="deleteAllDataButton">حذف جميع البيانات</span>
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+            <div id="alert-container" class="alert alert-dismissible fade show d-none" role="alert">
+                <span id="alert-message"></span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        </div>
+    </div>
+    
+    <div class="modal fade" id="resourceModal" tabindex="-1" aria-labelledby="resourceModalLabel" aria-hidden="true">
+        <div class="modal-dialog"><div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="resourceModalLabel"></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="password-form" onsubmit="updatePassword(event)">
+                    <input type="hidden" id="role">
+                    <div class="mb-3">
+                        <label for="new-password" class="form-label" data-translate="newPassword">كلمة المرور الجديدة</label>
+                        <input type="password" class="form-control" id="new-password" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="confirm-password" class="form-label" data-translate="confirmPassword">تأكيد كلمة المرور</label>
+                        <input type="password" class="form-control" id="confirm-password" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary" data-translate="saveChanges">حفظ التغييرات</button>
+                </form>
+            </div>
+        </div></div>
+    </div>
+    <script src="../static/libs/axios/axios.min.js"></script>
+    <script src="../static/libs/bootstrap/bootstrap.bundle.min.js"></script>
+    
+    <script src="./js/config.js"></script>
+    <script src="./js/main.js"></script>
+    <script src="./js/settings.js"></script>
+</body>
+</html>

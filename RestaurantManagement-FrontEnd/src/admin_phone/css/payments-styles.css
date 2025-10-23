@@ -1,0 +1,156 @@
+/* /css/payments-styles.css */
+
+/* Custom Tabs Styling */
+.nav-tabs-custom {
+    border-bottom: 2px solid var(--border);
+    padding-bottom: 2px;
+}
+
+.nav-tabs-custom .nav-item {
+    margin-bottom: -2px;
+}
+
+.nav-tabs-custom .nav-link {
+    border: none;
+    background: transparent;
+    color: var(--text-gray);
+    font-weight: 600;
+    padding: 0.75rem 1.25rem;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s ease-in-out;
+}
+
+.nav-tabs-custom .nav-link:hover {
+    color: var(--primary);
+}
+
+.nav-tabs-custom .nav-link.active {
+    color: var(--primary);
+    border-bottom-color: var(--primary);
+    background-color: transparent;
+}
+
+/* Summary Statistics Grid */
+.summary-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    padding: 1rem;
+    background-color: var(--bg-light);
+    border-radius: 8px;
+    border: 1px solid var(--border);
+}
+
+.summary-stat {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+}
+
+.summary-stat span {
+    font-size: 0.9rem;
+    color: var(--text-gray);
+    margin-bottom: 0.25rem;
+}
+
+.summary-stat strong {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--primary);
+}
+
+/* Chart Container */
+.chart-container {
+    position: relative;
+    height: 350px;
+    padding: 1rem;
+    background-color: var(--bg-light);
+    border-radius: 8px;
+    border: 1px solid var(--border);
+}
+
+/* Modal Total Cost Display */
+.total-cost-display {
+    text-align: center;
+    font-size: 1.2rem;
+    padding: 1rem;
+    background-color: var(--bg-light);
+    border-radius: 8px;
+    margin-bottom: 1rem;
+    color: var(--primary);
+    font-weight: 700;
+    border: 1px solid var(--border);
+}
+
+/* General Table Styling */
+.table {
+    margin-bottom: 0;
+}
+.table thead {
+    background-color: var(--bg-light);
+    color: var(--text-dark);
+    font-weight: 600;
+}
+.table-hover tbody tr:hover {
+    background-color: var(--bg-light);
+}
+
+/* Customizing Bootstrap Pagination to match theme */
+.pagination {
+    --bs-pagination-color: var(--primary);
+    --bs-pagination-hover-color: var(--primary-light);
+    --bs-pagination-active-bg: var(--primary);
+    --bs-pagination-active-border-color: var(--primary);
+    --bs-pagination-border-radius: 0.5rem;
+}
+
+/* =========================================================
+   Payments Page Specific Styles (payments-styles.css)
+   ========================================================= */
+
+/* Styles for the summary statistics grid */
+.summary-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1.5rem;
+}
+
+.summary-stat {
+    background-color: var(--bg-light);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.25rem;
+    text-align: center;
+}
+
+.summary-stat span {
+    display: block;
+    font-size: 0.9rem;
+    color: var(--text-gray);
+    margin-bottom: 0.5rem;
+}
+
+.summary-stat strong {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: var(--primary);
+}
+
+/* Container to maintain aspect ratio for charts */
+.chart-container {
+    position: relative;
+    height: 350px;
+    width: 100%;
+}
+
+/* Style for the total cost display in the modal */
+.total-cost-display {
+    text-align: center;
+    font-size: 1.2rem;
+    margin: 1rem 0;
+    padding: 0.75rem;
+    background-color: var(--bg-light);
+    border-radius: 8px;
+}

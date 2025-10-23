@@ -1,0 +1,13 @@
+# Caddyfile (for HTTP only)
+
+:80 {
+    # Define the folder that contains the frontend files
+    root * /srv/frontend
+
+    # Enable Caddy to serve the frontend files
+    file_server
+
+    # 🔑 Critical step: Route API requests to the backend service
+    # 'backend' is the service name in docker-compose.yml, and 5000 is its internal port
+    reverse_proxy /api/* backend:5000
+}

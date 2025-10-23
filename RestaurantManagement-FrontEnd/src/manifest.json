@@ -1,0 +1,58 @@
+{
+  "name": "RestroManager - إدارة مطعم",
+  "short_name": "RestroManager",
+  "description": "تطبيق متكامل لإدارة المطاعم والمقاهي: الطلبات، الطاولات، الفواتير، والمخزون. يعمل بدون إنترنت (PWA).",
+  "start_url": "/redirect.html",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "fullscreen", "window-controls-overlay"],
+  "orientation": "any",
+  "background_color": "#ffffff",
+  "theme_color": "#8B0000",
+  "icons": [
+    {
+      "src": "/icons/icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/icons/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "lang": "ar",
+  "dir": "rtl",
+  "prefer_related_applications": false,
+  "categories": ["business", "productivity", "food", "restaurant"],
+  "shortcuts": [
+    {
+      "name": "الطلبات الجديدة",
+      "short_name": "طلبات",
+      "description": "افتح صفحة إدارة الطلبات الجديدة",
+      "url": "/orders.html",
+      "icons": [{ "src": "/icons/order.png", "sizes": "96x96" }]
+    },
+    {
+      "name": "الطاولات",
+      "short_name": "الطاولات",
+      "description": "عرض حالة الطاولات الحالية",
+      "url": "/tables.html",
+      "icons": [{ "src": "/icons/table.png", "sizes": "96x96" }]
+    }
+  ]
+}
